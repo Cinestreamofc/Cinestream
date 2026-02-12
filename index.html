@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CINESTREAM</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+
+
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* Visual “glass” + bordas suaves */
+    .glass{
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+      backdrop-filter: blur(10px);
+    }
+    .soft-border{ border: 1px solid rgba(148, 163, 184, 0.18); }
+    /* WhatsApp Premium Animation */
+@keyframes wa-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 0 rgba(37, 211, 102, 0));
+  }
+  50% {
+    transform: translateY(-6px) scale(1.04);
+    filter: drop-shadow(0 0 12px rgba(37, 211, 102, 0.45));
+  }
+}
+
+.wa-premium {
+  animation: wa-float 2.4s ease-in-out infinite;
+}
+
+
+    .chip{
+      background: rgba(34, 197, 94, .15);
+      border: 1px solid rgba(34, 197, 94, .35);
+    }
+    .chip-red{
+      background: rgba(239, 68, 68, .15);
+      border: 1px solid rgba(239, 68, 68, .35);
+    }
+    .shadow-red{ box-shadow: 0 18px 50px rgba(239, 68, 68, .18); }
+
+    /* Suaviza rolagem */
+    html{ scroll-behavior:smooth; }
+  </style>
+</head>
+
+<body class="bg-black text-white">
+  <script>
+    // ===== CONFIG (já com seu WhatsApp e seus checkouts) =====
+    const CONFIG = {
+      brand: "CINESTREAM",
+      whatsappNumberE164: "5511957627346",
+      whatsappMessageDefault: "Olá! Quero assinar o CINESTREAM. Pode me ajudar?",
+      checkouts: {
+        mensal: "https://pay.kirvano.com/f744017f-bfdf-4b56-a6c2-fc3b56b4cf09?aff=e8c3f0c4-a0a4-4564-9f7a-0b1b54f009df",
+        trimestral: "https://pay.kirvano.com/0c3643c2-7c9c-4155-b681-084b157ba7dd?aff=e8c3f0c4-a0a4-4564-9f7a-0b1b54f009df",
+        semestral: "https://pay.kirvano.com/3cd8c9b0-bbab-4fe1-97ae-5c28907e3544?aff=e8c3f0c4-a0a4-4564-9f7a-0b1b54f009df",
+        anual: "https://pay.kirvano.com/88da86f8-437a-421b-ac31-0e2a85b7397c?aff=e8c3f0c4-a0a4-4564-9f7a-0b1b54f009df"
+      }
+    };
+
+    function openWhatsApp(customMessage){
+      const n = (CONFIG.whatsappNumberE164 || "").replace(/\D/g,"");
+      const text = encodeURIComponent(customMessage || CONFIG.whatsappMessageDefault);
+      window.open(`https://wa.me/${n}?text=${text}`, "_blank");
+    }
+
+    function goCheckout(plano){
+      const url = CONFIG.checkouts?.[plano];
+      if(!url){ alert("Checkout não configurado para este plano."); return; }
+      window.open(url, "_blank");
+    }
+
+    function scrollToId(id){
+      const el = document.getElementById(id);
+      if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  </script>
+
+  <!-- WhatsApp flutuante -->
+  <button
+    onclick="openWhatsApp()"
+    class="fixed bottom-6 right-6 z-50 transition transform hover:scale-110 wa-premium"
+    aria-label="WhatsApp"
+    title="WhatsApp"
+  >
+  <svg viewBox="0 0 32 32" class="h-16 w-16 text-green-500 drop-shadow-2xl" aria-hidden="true">
+  <path fill="currentColor" d="M19.11 17.2c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.19-1.35-.81-.72-1.35-1.6-1.51-1.87-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.47.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.47-.07-.14-.61-1.48-.84-2.03-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.27s.98 2.63 1.12 2.81c.14.18 1.93 2.95 4.68 4.14.65.28 1.16.45 1.56.58.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.28.23-.63.23-1.18.16-1.28-.07-.11-.25-.18-.52-.32z"/>
+  <path fill="currentColor" d="M16.02 3.2c-7.07 0-12.82 5.69-12.82 12.68 0 2.24.6 4.42 1.74 6.33L3.2 28.8l6.78-1.77c1.86 1.01 3.95 1.54 6.06 1.54 7.07 0 12.82-5.69 12.82-12.68S23.09 3.2 16.02 3.2zm0 22.97c-1.92 0-3.8-.52-5.44-1.5l-.39-.23-4.02 1.05 1.07-3.9-.26-.4a10.31 10.31 0 0 1-1.62-5.58c0-5.69 4.7-10.32 10.66-10.32 5.88 0 10.66 4.63 10.66 10.32S21.9 26.17 16.02 26.17z"/>
+</svg>
+  </button>
+
+  <!-- HERO -->
+  <header class="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-black via-red-950/25 to-black"></div>
+    <div class="absolute inset-0 opacity-[0.08] bg-[radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:48px_48px]"></div>
+
+    <div class="relative z-10 w-full max-w-6xl px-6 text-center">
+      <div class="flex justify-center mb-6">
+  <div class="w-20 h-20 rounded-full soft-border glass flex items-center justify-center overflow-hidden">
+    <img src="assets/CINESTREAM LOGO.png" alt="CINESTREAM Logo" class="w-full h-full object-cover">
+ </div>
+</div>
+
+
+      <h1 class="text-4xl md:text-6xl font-extrabold leading-tight">
+        Chega de pagar caro por<br />
+        <span class="text-red-500">pouco conteúdo</span>
+      </h1>
+
+      <p class="mt-5 text-lg md:text-xl text-slate-300">
+        Tenha acesso a <span class="text-red-400 font-semibold">milhares de canais</span>, filmes e séries em um único lugar
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3 md:gap-4">
+        <div class="glass soft-border rounded-xl px-4 py-3 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center font-bold">N</span>
+          <span class="text-sm text-slate-200">Netflix</span>
+        </div>
+        <div class="glass soft-border rounded-xl px-4 py-3 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold">a</span>
+          <span class="text-sm text-slate-200">Prime Video</span>
+        </div>
+        <div class="glass soft-border rounded-xl px-4 py-3 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-purple-600 flex items-center justify-center font-bold">H</span>
+          <span class="text-sm text-slate-200">HBO Max</span>
+        </div>
+        <div class="glass soft-border rounded-xl px-4 py-3 flex items-center gap-3">
+          <span class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold">D</span>
+          <span class="text-sm text-slate-200">Disney+</span>
+        </div>
+        <span class="text-slate-400 text-sm">+ muito mais</span>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center gap-3">
+        <!-- ✅ Botão principal rola para planos -->
+        <button
+          onclick="scrollToId('planos')"
+          class="shadow-red bg-red-600 hover:bg-red-700 transition rounded-xl px-8 py-4 font-bold text-lg inline-flex items-center justify-center gap-3"
+        >
+          <span class="inline-block w-3 h-3 border-l-[10px] border-l-white border-y-[6px] border-y-transparent"></span>
+          Quero meu acesso agora
+        </button>
+
+        <p class="text-sm text-slate-400">
+          🔥 Mais de <span class="text-red-400 font-semibold">50.000</span> clientes satisfeitos
+        </p>
+
+        <button
+          onclick="scrollToId('comparativo')"
+          class="mt-3 text-slate-300 hover:text-white transition flex items-center gap-2"
+          aria-label="Rolar para baixo"
+        >
+          <span class="w-9 h-9 rounded-full glass soft-border flex items-center justify-center">↓</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+<!-- COMPARATIVO -->
+<section id="comparativo" class="py-20 bg-gradient-to-b from-slate-950 to-black">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <h2 class="text-4xl md:text-5xl font-extrabold leading-tight text-center">
+      Isso é o que você <span class="text-red-500">pagaria</span> se assinasse<br />
+      todas as plataformas de streaming:
+    </h2>
+
+    <!-- GRID -->
+    <div class="mt-14 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-7">
+
+      <!-- Netflix -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="55.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">N</div>
+        <div class="mt-5 font-bold min-h-[24px]">Netflix</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 55,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- Prime -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="19.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">a</div>
+        <div class="mt-5 font-bold min-h-[24px]">Prime Video</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 19,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- HBO -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="34.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">H</div>
+        <div class="mt-5 font-bold min-h-[24px]">HBO Max</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 34,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- Disney -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="27.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">D</div>
+        <div class="mt-5 font-bold min-h-[24px]">Disney+</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 27,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- GloboPlay -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="39.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">G</div>
+        <div class="mt-5 font-bold min-h-[24px]">GloboPlay</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 39,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- Paramount+ CORRIGIDO -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="27.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">P</div>
+        <div class="mt-5 font-bold min-h-[24px] text-[0.92rem] tracking-tight leading-tight">
+          Paramount<span class="text-[0.92rem]">+</span>
+        </div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 27,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- Apple -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="29.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">A</div>
+        <div class="mt-5 font-bold min-h-[24px]">Apple TV+</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 29,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+      <!-- Telecine -->
+      <div class="glass soft-border rounded-2xl p-7 text-center plataforma transition hover:-translate-y-1 hover:shadow-xl" data-price="29.90">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600/30 ring-1 ring-blue-400/40 shadow-[0_0_20px_rgba(59,130,246,0.25)] flex items-center justify-center text-2xl font-black text-white">T</div>
+        <div class="mt-5 font-bold min-h-[24px]">Telecine</div>
+        <div class="mt-3 text-2xl font-extrabold text-red-400">R$ 29,90</div>
+        <div class="text-slate-400 text-sm">por mês</div>
+      </div>
+
+    </div>
+
+    <!-- PAINEL -->
+    <div class="mt-12 rounded-3xl p-8 md:p-10 bg-gradient-to-r from-red-950/55 to-red-900/25 soft-border">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+
+        <div class="flex-1">
+          <div class="text-slate-200/80">Total assinando separadamente:</div>
+          <div class="mt-2 text-5xl md:text-6xl font-extrabold text-red-300">
+            <span id="totalSeparado">R$ 0,00</span> 
+            <span class="text-lg text-slate-300 font-semibold">/mês</span>
+          </div>
+        </div>
+
+        <div class="text-3xl md:text-4xl font-black text-red-400">VS</div>
+
+        <div class="flex-1">
+          <div class="text-slate-200/80">Com <span class="font-semibold">CINESTREAM</span>:</div>
+          <div class="mt-2 text-5xl md:text-6xl font-extrabold text-green-400">
+            R$ 29,90 
+            <span class="text-lg text-slate-300 font-semibold">/mês</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-8 text-center">
+        <div class="text-3xl md:text-4xl font-extrabold">
+          Economia de <span class="text-green-400" id="economiaMes">R$ 0,00</span> por mês!
+        </div>
+        <div class="mt-2 text-slate-200/80">
+          Isso representa uma economia de 
+          <span class="text-green-400 font-semibold" id="economiaPct">0%</span> no seu orçamento
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function(){
+        const mensalCinestream = 29.90;
+        const formatBRL = (n) =>
+          n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+        const cards = Array.from(document.querySelectorAll("#comparativo .plataforma"));
+        const total = cards.reduce((acc, el) => acc + (parseFloat(el.dataset.price || "0") || 0), 0);
+
+        const economia = Math.max(0, total - mensalCinestream);
+        const pct = total > 0 ? Math.round((economia / total) * 100) : 0;
+
+        document.getElementById("totalSeparado").textContent = formatBRL(total);
+        document.getElementById("economiaMes").textContent = formatBRL(economia);
+        document.getElementById("economiaPct").textContent = pct + "%";
+      })();
+    </script>
+
+  </div>
+</section>
+
+
+
+
+  <!-- BENEFÍCIOS -->
+  <section class="py-20 bg-black">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center">
+        Confira o que você vai<br />
+        <span class="text-red-500">encontrar</span> no CINESTREAM
+      </h2>
+      <p class="mt-4 text-slate-400 text-center max-w-2xl mx-auto">
+        Uma experiência completa de entretenimento com todos os benefícios que você precisa
+      </p>
+
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass soft-border rounded-2xl p-8">
+          <div class="w-12 h-12 rounded-xl bg-red-600/25 flex items-center justify-center">📺</div>
+          <h3 class="mt-5 text-xl font-bold">Milhares de canais, filmes e séries</h3>
+          <p class="mt-3 text-slate-400">Acesso completo a conteúdo premium em um só lugar.</p>
+        </div>
+
+        <div class="glass soft-border rounded-2xl p-8">
+          <div class="w-12 h-12 rounded-xl bg-red-600/25 flex items-center justify-center">🔄</div>
+          <h3 class="mt-5 text-xl font-bold">Atualizado com frequência</h3>
+          <p class="mt-3 text-slate-400">Novos conteúdos adicionados semanalmente.</p>
+        </div>
+
+        <div class="glass soft-border rounded-2xl p-8">
+          <div class="w-12 h-12 rounded-xl bg-red-600/25 flex items-center justify-center">📱</div>
+          <h3 class="mt-5 text-xl font-bold">Múltiplos dispositivos</h3>
+          <p class="mt-3 text-slate-400">Assista na TV, celular, tablet e computador.</p>
+        </div>
+
+        <div class="glass soft-border rounded-2xl p-8">
+          <div class="w-12 h-12 rounded-xl bg-red-600/25 flex items-center justify-center">💬</div>
+          <h3 class="mt-5 text-xl font-bold">Atendimento via WhatsApp</h3>
+          <p class="mt-3 text-slate-400">Suporte rápido e humanizado quando você precisar.</p>
+        </div>
+
+        <div class="glass soft-border rounded-2xl p-8 md:col-span-2">
+          <div class="w-12 h-12 rounded-xl bg-red-600/25 flex items-center justify-center">💰</div>
+          <h3 class="mt-5 text-xl font-bold">Excelente custo-benefício</h3>
+          <p class="mt-3 text-slate-400">Preço único com acesso ao que você realmente quer assistir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ <!-- CONTEÚDOS -->
+<section class="py-20 bg-gradient-to-b from-black to-slate-950">
+  <div class="max-w-6xl mx-auto px-6">
+    <h2 class="text-3xl md:text-4xl font-extrabold text-center">
+      Alguns dos <span class="text-red-500">conteúdos disponíveis</span>:
+    </h2>
+
+    <div class="mt-10 grid grid-cols-2 md:grid-cols-6 gap-4">
+      <!-- Netflix -->
+      <div class="glass soft-border rounded-2xl p-4">
+        <div class="h-20 rounded-xl bg-black/40 flex items-center justify-center">
+          <img src="https://cdn.simpleicons.org/netflix/E50914" class="h-10" alt="Netflix">
+        </div>
+        <div class="mt-4 font-bold text-sm">Filmes Originais</div>
+        <div class="text-xs text-slate-400">Netflix</div>
+      </div>
+
+      <!-- HBO -->
+      <div class="glass soft-border rounded-2xl p-4">
+        <div class="h-20 rounded-xl bg-black/40 flex items-center justify-center">
+          <img src="https://cdn.simpleicons.org/hbo/FFFFFF" class="h-10" alt="HBO">
+        </div>
+        <div class="mt-4 font-bold text-sm">Séries</div>
+        <div class="text-xs text-slate-400">HBO</div>
+      </div>
+
+      <!-- Discovery -->
+      <div class="glass soft-border rounded-2xl p-4">
+        <div class="h-20 rounded-xl bg-black/40 flex items-center justify-center">
+    <div class="text-4xl">🎥</div>
+        </div>
+        <div class="mt-4 font-bold text-sm">Documentários</div>
+        <div class="text-xs text-slate-400">Discovery</div>
+      </div>
+
+      <!-- Disney+ -->
+      <div class="glass soft-border rounded-2xl p-4">
+        <div class="h-20 rounded-xl bg-black/40 flex items-center justify-center text-4xl">
+          🧒
+        </div>
+        <div class="mt-4 font-bold text-sm">Infantil</div>
+        <div class="text-xs text-slate-400">Disney</div>
+      </div>
+
+      <!-- Esportes -->
+      <div class="glass soft-border rounded-2xl p-4">
+        <div class="h-20 rounded-xl bg-black/40 flex items-center justify-center text-4xl">
+          ⚽
+        </div>
+        <div class="mt-4 font-bold text-sm">Esportes</div>
+        <div class="text-xs text-slate-400">Ao vivo</div>
+      </div>
+
+      <!-- Canais -->
+      <div class="glass soft-border rounded-2xl p-4">
+        <div class="h-20 rounded-xl bg-black/40 flex items-center justify-center text-4xl">
+          📡
+        </div>
+        <div class="mt-4 font-bold text-sm">Canais</div>
+        <div class="text-xs text-slate-400">24h</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- PLANOS -->
+  <section id="planos" class="py-20 bg-gradient-to-b from-slate-950 to-black">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-center">
+        Aproveite essa <span class="text-red-500">oportunidade</span> e assine já!<br />
+        Inclui Guia de instalação.
+      </h2>
+      <p class="mt-4 text-slate-400 text-center max-w-3xl mx-auto">
+        Escolha o plano ideal para você e tenha acesso imediato a todo conteúdo premium
+      </p>
+
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-4 gap-6">
+        <!-- Mensal -->
+        <div class="glass soft-border rounded-2xl p-7 relative">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full chip text-green-300 text-xs font-bold">
+            40% de desconto
+          </div>
+          <div class="text-xl font-extrabold">Plano Mensal</div>
+          <div class="mt-2 text-sm text-slate-400">MENSAL</div>
+          <div class="mt-4 text-4xl font-extrabold">R$ 29,90</div>
+          <div class="mt-1 text-sm text-slate-400 italic">Ideal para testar o serviço</div>
+
+          <ul class="mt-6 space-y-3 text-slate-300 text-sm">
+            <li>✅ Acesso completo</li>
+            <li>✅ Múltiplos dispositivos</li>
+            <li>✅ Recebe via WhatsApp</li>
+            <li>✅ Cancelamento a qualquer momento</li>
+          </ul>
+
+          <button onclick="goCheckout('mensal')" class="mt-7 w-full bg-red-600 hover:bg-red-700 transition rounded-xl py-3 font-bold">
+            ASSINAR AGORA
+          </button>
+        </div>
+
+        <!-- Trimestral -->
+        <div class="glass soft-border rounded-2xl p-7 relative">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full chip text-green-300 text-xs font-bold">
+            60% de desconto
+          </div>
+          <div class="text-xl font-extrabold">Plano Trimestral</div>
+          <div class="mt-2 text-sm text-red-400 font-semibold">TRIMESTRAL</div>
+
+          <div class="mt-3 text-sm text-slate-500 line-through">De: R$ 149,70</div>
+          <div class="text-4xl font-extrabold">R$ 59,90</div>
+          <div class="text-sm text-slate-400">R$ 19,97/mês</div>
+          <div class="mt-2 text-sm text-green-400 font-semibold">Economia de R$ 89,80</div>
+
+          <ul class="mt-6 space-y-3 text-slate-300 text-sm">
+            <li>✅ Acesso completo</li>
+            <li>✅ Múltiplos dispositivos</li>
+            <li>✅ Recebe via WhatsApp</li>
+            <li>✅ 3 meses garantidos</li>
+          </ul>
+
+          <button onclick="goCheckout('trimestral')" class="mt-7 w-full bg-red-600 hover:bg-red-700 transition rounded-xl py-3 font-bold">
+            ASSINAR AGORA
+          </button>
+        </div>
+
+        <!-- Semestral (destaque) -->
+        <div class="glass soft-border rounded-2xl p-7 relative ring-2 ring-red-500/70">
+          <div class="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full chip-red text-red-200 text-xs font-extrabold flex items-center gap-2">
+            ⭐ MAIS ESCOLHIDO
+          </div>
+          <div class="absolute -top-3 right-5 px-4 py-1 rounded-full chip text-green-300 text-xs font-bold">
+            70% de desconto
+          </div>
+
+          <div class="text-xl font-extrabold">Plano Semestral</div>
+          <div class="mt-2 text-sm text-red-400 font-semibold">SEMESTRAL</div>
+
+          <div class="mt-3 text-sm text-slate-500 line-through">De: R$ 299,40</div>
+          <div class="text-4xl font-extrabold">R$ 89,90</div>
+          <div class="text-sm text-slate-400">R$ 14,98/mês</div>
+          <div class="mt-2 text-sm text-green-400 font-semibold">Economia de R$ 209,50</div>
+
+          <ul class="mt-6 space-y-3 text-slate-300 text-sm">
+            <li>✅ Acesso completo</li>
+            <li>✅ Múltiplos dispositivos</li>
+            <li>✅ Recebe via WhatsApp</li>
+            <li>✅ 6 meses garantidos</li>
+            <li>✅ Melhor custo-benefício</li>
+          </ul>
+
+          <button onclick="goCheckout('semestral')" class="mt-7 w-full bg-red-600 hover:bg-red-700 transition rounded-xl py-3 font-bold">
+            ASSINAR AGORA
+          </button>
+        </div>
+
+        <!-- Anual -->
+        <div class="glass soft-border rounded-2xl p-7 relative">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full chip text-green-300 text-xs font-bold">
+            75% de desconto
+          </div>
+          <div class="text-xl font-extrabold">Plano Anual</div>
+          <div class="mt-2 text-sm text-red-400 font-semibold">ANUAL</div>
+
+          <div class="mt-3 text-sm text-slate-500 line-through">De: R$ 598,80</div>
+          <div class="text-4xl font-extrabold">R$ 149,90</div>
+          <div class="text-sm text-slate-400">R$ 12,49/mês</div>
+          <div class="mt-2 text-sm text-green-400 font-semibold">Economia de R$ 448,90</div>
+
+          <ul class="mt-6 space-y-3 text-slate-300 text-sm">
+            <li>✅ Acesso completo</li>
+            <li>✅ Múltiplos dispositivos</li>
+            <li>✅ Recebe via WhatsApp</li>
+            <li>✅ 12 meses garantidos</li>
+            <li>✅ Maior desconto</li>
+          </ul>
+
+          <button onclick="goCheckout('anual')" class="mt-7 w-full bg-red-600 hover:bg-red-700 transition rounded-xl py-3 font-bold">
+            ASSINAR AGORA
+          </button>
+        </div>
+      </div>
+
+<!-- LETREIRO TESTE (sem retângulo) -->
+<div class="mt-12 text-center relative">
+
+  <!-- glow suave atrás do texto -->
+  <div class="absolute inset-0 flex justify-center pointer-events-none">
+    <div class="w-[860px] h-28 letreiro-glow blur-2xl opacity-70"></div>
+  </div>
+
+  <div class="relative letreiro-textglow text-xl md:text-3xl font-extrabold tracking-wide text-slate-100">
+    DESEJA <span class="text-red-500">TESTAR</span> ANTES DE ASSINAR?
+    FALE COM O <span class="text-red-500">SUPORTE</span>
+    E SOLICITE SEU <span class="text-red-500">TESTE</span>
+  </div>
+
+  <div class="relative mt-3 text-sm md:text-base text-slate-400">
+    Resposta rápida no WhatsApp • Ativação simples
+  </div>
+
+</div>
+
+
+<style>
+:root{
+  --glow-red-20: #ef444433;
+  --glow-blue-10: #3b82f61a;
+  --red-00: #ef444400;
+  --red-16: #ef444426;
+  --red-22: #ef444438;
+  --slate-18: #94a3b830;
+}
+
+.letreiro-glow{
+  background:
+    radial-gradient(700px 120px at 50% 10%, var(--glow-red-20), transparent 60%),
+    radial-gradient(520px 120px at 50% 100%, var(--glow-blue-10), transparent 60%);
+}
+
+@keyframes letreiroPulse {
+  0%, 100% {
+    transform: scale(1);
+    text-shadow:
+      0 0 0px rgba(239,68,68,0.00),
+      0 0 0px rgba(59,130,246,0.00);
+  }
+  50% {
+    transform: scale(1.01);
+    text-shadow:
+      0 0 18px rgba(239,68,68,0.28),
+      0 0 26px rgba(59,130,246,0.12);
+  }
+}
+
+.letreiro-textglow{
+  animation: letreiroPulse 2.4s ease-in-out infinite;
+}
+</style>
+
+
+      <div class="mt-10 text-center">
+        <button onclick="openWhatsApp('Olá! Tenho dúvidas sobre os planos do CINESTREAM. Pode me ajudar?')" class="mt-4 inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 transition rounded-xl px-6 py-3 font-bold">
+        <span class="inline-flex items-center gap-2">
+  <svg viewBox="0 0 32 32" class="h-5 w-5" aria-hidden="true">
+    <path fill="currentColor" d="M19.11 17.2c-.27-.14-1.6-.79-1.85-.88-.25-.09-.43-.14-.61.14-.18.27-.7.88-.86 1.06-.16.18-.32.2-.59.07-.27-.14-1.15-.42-2.19-1.35-.81-.72-1.35-1.6-1.51-1.87-.16-.27-.02-.42.12-.56.12-.12.27-.32.41-.47.14-.16.18-.27.27-.45.09-.18.05-.34-.02-.47-.07-.14-.61-1.48-.84-2.03-.22-.53-.45-.46-.61-.47h-.52c-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.27s.98 2.63 1.12 2.81c.14.18 1.93 2.95 4.68 4.14.65.28 1.16.45 1.56.58.65.21 1.24.18 1.71.11.52-.08 1.6-.65 1.83-1.28.23-.63.23-1.18.16-1.28-.07-.11-.25-.18-.52-.32z"/>
+    <path fill="currentColor" d="M16.02 3.2c-7.07 0-12.82 5.69-12.82 12.68 0 2.24.6 4.42 1.74 6.33L3.2 28.8l6.78-1.77c1.86 1.01 3.95 1.54 6.06 1.54 7.07 0 12.82-5.69 12.82-12.68S23.09 3.2 16.02 3.2zm0 22.97c-1.92 0-3.8-.52-5.44-1.5l-.39-.23-4.02 1.05 1.07-3.9-.26-.4a10.31 10.31 0 0 1-1.62-5.58c0-5.69 4.7-10.32 10.66-10.32 5.88 0 10.66 4.63 10.66 10.32S21.9 26.17 16.02 26.17z"/>
+  </svg>
+  <span>Falar com Suporte</span>
+</span>
+
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GARANTIA 7 DIAS -->
+  <section class="py-20 bg-black">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="flex flex-col items-center text-center">
+        <div class="w-28 h-28 rounded-full bg-red-600/90 flex items-center justify-center flex-col shadow-red">
+          <div class="text-4xl font-black leading-none">7</div>
+          <div class="text-sm font-extrabold">DIAS</div>
+          <div class="text-yellow-300 text-sm mt-1">★★★★★</div>
+        </div>
+
+        <h2 class="mt-8 text-4xl md:text-5xl font-extrabold">
+          Experimente <span class="text-red-500">sem riscos</span><br />
+          e só então <span class="text-green-400">decida se quer continuar</span>
+        </h2>
+
+        <div class="mt-10 max-w-4xl w-full glass soft-border rounded-2xl p-8 text-left">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-green-600/20 flex items-center justify-center">🛡</div>
+            <div>
+              <div class="font-bold text-lg">Garantia Total de 7 Dias</div>
+              <div class="text-slate-400 mt-1">
+                Você tem <span class="text-green-400 font-semibold">7 dias completos</span> para testar nosso serviço.
+                Se não ficar 100% satisfeito, devolvemos seu dinheiro sem perguntas.
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-600/20 flex items-center justify-center">⏱</div>
+            <div>
+              <div class="font-bold text-lg">Cancelamento Simples</div>
+              <div class="text-slate-400 mt-1">
+                Não gostou? É só mandar uma mensagem no WhatsApp e cancelamos na hora.
+                <span class="text-blue-400 font-semibold">Sem burocracia.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-xl bg-purple-600/20 flex items-center justify-center">🧑‍💻</div>
+            <div>
+              <div class="font-bold text-lg">Suporte 24/7</div>
+              <div class="text-slate-400 mt-1">
+                Nossa equipe está sempre disponível para ajudar via WhatsApp.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-10 max-w-4xl w-full bg-green-900/40 soft-border rounded-2xl p-6 text-center">
+          <div class="font-extrabold text-green-300 text-lg">🛡 Zero Riscos Para Você!</div>
+          <div class="mt-2 text-slate-200/80">
+            Teste agora e veja por que mais de <span class="text-green-400 font-semibold">50.000 pessoas</span> já escolheram o CINESTREAM.
+          </div>
+        </div>
+
+        <div class="mt-10 text-center">
+          <div class="text-3xl md:text-4xl font-extrabold">Tenha acesso <span class="text-red-500">agora mesmo</span></div>
+          <div class="mt-2 text-slate-400">Sua economia começa hoje!</div>
+
+          <button onclick="scrollToId('planos')" class="mt-6 bg-red-600 hover:bg-red-700 transition rounded-xl px-8 py-4 font-extrabold inline-flex items-center gap-3">
+            💳 Ver planos
+          </button>
+
+          <div class="mt-4 text-xs text-slate-500">
+            🔒 Ambiente seguro • ⚡ Ativação imediata • 💬 Suporte via WhatsApp
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="py-16 bg-slate-950">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <div class="flex justify-center mb-6">
+        <div class="w-20 h-20 rounded-full soft-border glass flex items-center justify-center overflow-hidden p-3">
+  <img src="assets/CINESTREAM%20LOGO.png" alt="CINESTREAM Logo" class="w-full h-full object-contain">
+  </div>
+  </div>
+
+
+      <div class="text-xl font-extrabold">CINESTREAM</div>
+      <p class="mt-3 text-slate-400 max-w-2xl mx-auto">
+        Acesse milhares de filmes, séries e canais por um preço único.
+      </p>
+
+      <div class="mt-10">
+        <div class="font-bold text-lg">Atendimento via WhatsApp</div>
+        <p class="mt-2 text-slate-400">
+          Nossa equipe está pronta para te ajudar com qualquer dúvida.
+        </p>
+        <button onclick="openWhatsApp('Olá! Preciso de suporte no CINESTREAM. Pode me ajudar?')" class="mt-5 inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 transition rounded-xl px-7 py-3 font-bold">
+          💬 Falar com suporte
+        </button>
+      </div>
+
+      <div class="mt-10 text-xs text-slate-500 leading-relaxed">
+        <span class="font-semibold">Aviso Legal:</span> Este site não possui vínculo com Facebook, Instagram, Netflix, Amazon Prime, HBO Max, Disney+,
+        Spotify ou outras marcas mencionadas. Todas as marcas citadas são de propriedade de seus respectivos donos e são mencionadas apenas para fins ilustrativos.
+        <br /><br />
+        CINESTREAM é um serviço independente. Oferecemos acesso a conteúdos através de nossa própria plataforma tecnológica.
+      </div>
+
+      <div class="mt-8 text-xs text-slate-600">
+        © 2026 CINESTREAM. Todos os direitos reservados.
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500">
+        <span>🛡 Site Seguro</span>
+        <span>🔒 Dados Protegidos</span>
+        <span>💬 Suporte 24/7</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
